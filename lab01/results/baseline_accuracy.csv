@@ -1,0 +1,3 @@
+model,test_accuracy
+logreg,0.9561
+rf,0.9649
