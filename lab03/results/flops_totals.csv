@@ -1,0 +1,4 @@
+model,hand_flops,thop_macs,hand_over_thop,thop_macs_fixed,hand_over_thop_fixed
+MLP,469504,234752,2.00,234752,2.00
+CNN,2063488,1031744,2.00,1031744,2.00
+Attention,2329856,50816,45.85,1181312,1.97

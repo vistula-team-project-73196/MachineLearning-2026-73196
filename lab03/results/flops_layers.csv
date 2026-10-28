@@ -1,0 +1,19 @@
+model,layer,type,hand_formula,hand_flops,thop_macs,thop_macs_fixed
+MLP,fc1,Linear,2*784*256,401408,200704,200704
+MLP,fc2,Linear,2*256*128,65536,32768,32768
+MLP,fc3,Linear,2*128*10,2560,1280,1280
+CNN,conv1,Conv2d,2*3*3*1*16*28*28,225792,112896,112896
+CNN,conv2,Conv2d,2*3*3*16*32*14*14,1806336,903168,903168
+CNN,fc,Linear,2*1568*10,31360,15680,15680
+Attention,embed,Linear,2*16*49*64,100352,50176,50176
+Attention,encoder.layers.0.self_attn,Attention,2*16*64*3*64 + 2*16^2*64 + 2*16^2*64 + 2*16*64*64,589824,0,294912
+Attention,encoder.layers.0.linear1,Linear,2*16*64*128,262144,0,131072
+Attention,encoder.layers.0.linear2,Linear,2*16*128*64,262144,0,131072
+Attention,encoder.layers.0.norm1,LayerNorm,not in hand count,0,0,4096
+Attention,encoder.layers.0.norm2,LayerNorm,not in hand count,0,0,4096
+Attention,encoder.layers.1.self_attn,Attention,2*16*64*3*64 + 2*16^2*64 + 2*16^2*64 + 2*16*64*64,589824,0,294912
+Attention,encoder.layers.1.linear1,Linear,2*16*64*128,262144,0,131072
+Attention,encoder.layers.1.linear2,Linear,2*16*128*64,262144,0,131072
+Attention,encoder.layers.1.norm1,LayerNorm,not in hand count,0,0,4096
+Attention,encoder.layers.1.norm2,LayerNorm,not in hand count,0,0,4096
+Attention,head,Linear,2*64*10,1280,640,640

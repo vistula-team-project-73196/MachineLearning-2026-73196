@@ -1,0 +1,5 @@
+init_std,width,checked,passed,skipped_zero_grad,worst_rel_error
+0.1,16,10,10,1,4.37e-07
+0.1,64,10,10,5,1.90e-08
+0.01,16,10,6,1,1.00e-04
+0.01,64,10,6,5,1.92e-06

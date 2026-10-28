@@ -1,0 +1,9 @@
+model,tier,latency_ok,size_ok,memory_ok_process,fits_process,memory_ok_model_only,fits_model_only
+logreg,Cloud,yes,yes,yes,yes,yes,yes
+logreg,Edge,yes,yes,yes,yes,yes,yes
+logreg,Mobile,yes,yes,yes,yes,yes,yes
+logreg,TinyML,yes,yes,no,no,yes,yes
+rf,Cloud,yes,yes,yes,yes,yes,yes
+rf,Edge,yes,yes,yes,yes,yes,yes
+rf,Mobile,yes,yes,yes,yes,yes,yes
+rf,TinyML,yes,no,no,no,no,no

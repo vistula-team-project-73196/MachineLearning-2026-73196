@@ -1,0 +1,7 @@
+model,batch_size,runs,median_ms,median_ms_per_image
+MLP,1,100,0.1346,0.13455
+MLP,128,20,0.6378,0.00498
+CNN,1,100,0.3374,0.33740
+CNN,128,20,9.6645,0.07550
+Attention,1,100,1.1518,1.15180
+Attention,128,20,6.1870,0.04834

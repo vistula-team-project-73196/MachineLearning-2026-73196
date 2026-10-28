@@ -1,0 +1,5 @@
+CPU: Intel(R) Core(TM) i7-9850H CPU @ 2.60GHz
+Logical cores: 12
+RAM: 31.7 GiB
+OS: Windows-10-10.0.26300-SP0
+Python 3.11.8
