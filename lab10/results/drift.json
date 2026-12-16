@@ -1,0 +1,134 @@
+{
+  "shift": "+0.15 on every pixel (0..1 scale), clipped at 1",
+  "day_size": 200,
+  "days": [
+    {
+      "day": 1,
+      "kind": "clean",
+      "label": "day 1: clean inputs",
+      "n": 200,
+      "ks_pvalue": 0.2997304219645409,
+      "psi": 0.03237816805243455,
+      "alert": false,
+      "accuracy": 0.925,
+      "retrain": {
+        "retrain": false,
+        "alert_streak_days": 0,
+        "reasons": []
+      }
+    },
+    {
+      "day": 2,
+      "kind": "clean",
+      "label": "day 2: clean inputs",
+      "n": 200,
+      "ks_pvalue": 0.8692460168937046,
+      "psi": 0.04169644840406161,
+      "alert": false,
+      "accuracy": 0.925,
+      "retrain": {
+        "retrain": false,
+        "alert_streak_days": 0,
+        "reasons": []
+      }
+    },
+    {
+      "day": 3,
+      "kind": "shifted",
+      "label": "day 3: shifted inputs (+0.15 brightness)",
+      "n": 200,
+      "ks_pvalue": 5.316364959381904e-37,
+      "psi": 4.172955603160009,
+      "alert": true,
+      "accuracy": 0.87,
+      "retrain": {
+        "retrain": true,
+        "alert_streak_days": 1,
+        "reasons": [
+          "accuracy 0.8700 is 5.2 points below 0.9220"
+        ]
+      }
+    },
+    {
+      "day": 4,
+      "kind": "shifted",
+      "label": "day 4: shifted inputs (+0.15 brightness)",
+      "n": 200,
+      "ks_pvalue": 1.5877681282963596e-36,
+      "psi": 4.0641446926707285,
+      "alert": true,
+      "accuracy": 0.88,
+      "retrain": {
+        "retrain": false,
+        "alert_streak_days": 2,
+        "reasons": []
+      }
+    },
+    {
+      "day": 5,
+      "kind": "shifted",
+      "label": "day 5: shifted inputs (+0.15 brightness)",
+      "n": 200,
+      "ks_pvalue": 8.384429435658727e-36,
+      "psi": 3.16266792762367,
+      "alert": true,
+      "accuracy": 0.895,
+      "retrain": {
+        "retrain": true,
+        "alert_streak_days": 3,
+        "reasons": [
+          "drift alert on 3 consecutive days"
+        ]
+      }
+    }
+  ],
+  "clean": {
+    "label": "Unchanged test images, days 1\u20132",
+    "n": 400,
+    "n_recent": 400,
+    "n_reference": 10000,
+    "recent_mean": 0.2942886152267456,
+    "reference_mean": 0.28673025965690613,
+    "ks_statistic": 0.0519,
+    "ks_pvalue": 0.24351374505621026,
+    "psi": 0.023310585177815174,
+    "alert": false,
+    "reasons": [],
+    "accuracy": 0.925
+  },
+  "shifted": {
+    "label": "Shifted images (+0.15 brightness), days 3\u20135",
+    "n": 600,
+    "n_recent": 600,
+    "n_reference": 10000,
+    "recent_mean": 0.43140778635062416,
+    "reference_mean": 0.28673025965690613,
+    "ks_statistic": 0.44203333333333333,
+    "ks_pvalue": 5.5661151646031933e-101,
+    "psi": 3.299333993707492,
+    "alert": true,
+    "reasons": [
+      "KS p=5.57e-101 < 0.01",
+      "PSI=3.299 > 0.2"
+    ],
+    "accuracy": 0.8816666666666667
+  },
+  "baseline_accuracy": 0.922,
+  "first_retrain_day": 3,
+  "policy": {
+    "days": [
+      false,
+      false,
+      true,
+      true,
+      true
+    ],
+    "decision": {
+      "retrain": true,
+      "alert_streak_days": 3,
+      "reasons": [
+        "drift alert on 3 consecutive days"
+      ]
+    }
+  }
+}

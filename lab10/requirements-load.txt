@@ -1,0 +1,4 @@
+# Load test only (item 4); not needed by CI.
+-r requirements.txt
+locust==2.28.0
+psutil

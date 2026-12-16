@@ -1,0 +1,46 @@
+============================= test session starts =============================
+platform win32 -- Python 3.11.8, pytest-8.2.2, pluggy-1.7.0 -- C:\Users\yaroslav\.mlsys-venv311\Scripts\python.exe
+rootdir: C:\Users\yaroslav\Documents\mlsys\lab10
+configfile: pytest.ini
+testpaths: tests
+plugins: anyio-4.16.0
+collecting ... collected 34 items
+
+tests/test_api.py::test_health_reports_the_loaded_model PASSED
+tests/test_api.py::test_predict_returns_ten_probabilities_and_the_right_class PASSED
+tests/test_api.py::test_model_is_loaded_once_not_per_request PASSED
+tests/test_api.py::test_bad_input_gets_a_clear_400[payload0-shape 28x28] PASSED
+tests/test_api.py::test_bad_input_gets_a_clear_400[payload1-shape 28x28] PASSED
+tests/test_api.py::test_bad_input_gets_a_clear_400[payload2-values must lie] PASSED
+tests/test_api.py::test_bad_input_gets_a_clear_400[payload3-values must lie] PASSED
+tests/test_api.py::test_bad_input_gets_a_clear_400[payload4-body must be JSON] PASSED
+tests/test_api.py::test_bad_input_gets_a_clear_400[payload5-body must be JSON] PASSED
+tests/test_api.py::test_bad_input_gets_a_clear_400[payload6-body must be JSON] PASSED
+tests/test_api.py::test_body_that_is_not_json_gets_400 PASSED
+tests/test_api.py::test_every_prediction_is_logged PASSED
+tests/test_monitoring.py::test_reference_has_10000_training_images PASSED
+tests/test_monitoring.py::test_no_alert_for_a_sample_of_the_same_distribution PASSED
+tests/test_monitoring.py::test_alert_for_shifted_inputs PASSED
+tests/test_monitoring.py::test_psi_is_zero_for_identical_samples PASSED
+tests/test_monitoring.py::test_check_log_writes_the_alert_to_the_alert_log ALERT input distribution drifted: KS p=4.64e-85 < 0.01; PSI=5.606 > 0.2
+PASSED
+tests/test_monitoring.py::test_retraining_needs_three_consecutive_alert_days PASSED
+tests/test_monitoring.py::test_retraining_on_accuracy_drop_above_five_points PASSED
+tests/test_preprocess.py::test_normalize_maps_black_and_white_to_the_schema_bounds PASSED
+tests/test_preprocess.py::test_denormalize_inverts_normalize PASSED
+tests/test_preprocess.py::test_normalize_rejects_values_outside_0_255 PASSED
+tests/test_preprocess.py::test_check_image_accepts_a_valid_image_and_returns_the_model_shape PASSED
+tests/test_preprocess.py::test_check_image_rejects_bad_shape_and_range[bad0-shape] PASSED
+tests/test_preprocess.py::test_check_image_rejects_bad_shape_and_range[bad1-shape] PASSED
+tests/test_preprocess.py::test_check_image_rejects_bad_shape_and_range[bad2-shape] PASSED
+tests/test_preprocess.py::test_check_image_rejects_bad_shape_and_range[bad3-values must lie] PASSED
+tests/test_preprocess.py::test_check_image_rejects_bad_shape_and_range[bad4-values must lie] PASSED
+tests/test_preprocess.py::test_check_image_rejects_bad_shape_and_range[bad5-NaN] PASSED
+tests/test_preprocess.py::test_check_image_rejects_raw_pixels_instead_of_normalised_ones PASSED
+tests/test_preprocess.py::test_softmax_gives_probabilities PASSED
+tests/test_preprocess.py::test_input_hash_is_stable_and_distinguishes_images PASSED
+tests/test_regression.py::test_accuracy_on_fixed_1000_images_is_above_threshold accuracy on the fixed 1000 images: 0.9230, threshold 0.902
+PASSED
+tests/test_regression.py::test_api_and_direct_model_agree PASSED
+
+============================= 34 passed in 1.55s ==============================

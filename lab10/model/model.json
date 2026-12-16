@@ -1,0 +1,30 @@
+{
+  "model": "model.onnx",
+  "source": "lab08/runs/baseline.onnx: ONNX export (opset 17) of the Lab 7 float baseline CNN",
+  "sha256": "40371122d0044c792e5b84880126d1abecb76fefa566356283ec484680f88f6b",
+  "parameters": 1000690,
+  "input": {
+    "name": "input",
+    "shape": [
+      "batch",
+      1,
+      28,
+      28
+    ],
+    "dtype": "float32",
+    "normalisation": "(pixel / 255 - 0.2860) / 0.3530"
+  },
+  "output": {
+    "name": "logits",
+    "shape": [
+      "batch",
+      10
+    ],
+    "meaning": "logits; the service returns softmax probabilities"
+  },
+  "lab8_test_accuracy": 0.922,
+  "lab8_test_images": 10000,
+  "regression_threshold": 0.902,
+  "regression_set": "data/test_1000.npz: test images 0..999 of Fashion-MNIST",
+  "drift_reference": "data/reference.npz: mean intensity of 10,000 training images (seed 42)"
+}

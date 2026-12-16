@@ -1,0 +1,58 @@
+<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>ML Systems Lab 10: Deployment and MLOps</title><style>
+body{font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:880px;margin:2rem auto;padding:0 1rem;color:#1d1d1f}
+h1{font-size:1.7rem;margin-bottom:.2rem}h2{font-size:1.2rem;margin-top:2rem;border-bottom:1px solid #ddd;padding-bottom:.2rem}
+.note{background:#fff7e0;border-left:4px solid #e0a800;padding:.6rem .9rem}
+table{border-collapse:collapse;margin:.6rem 0}th,td{border:1px solid #ccc;padding:.3rem .7rem;text-align:right}
+th:first-child,td:first-child{text-align:center}th{background:#f3f3f3}
+pre{background:#f6f6f6;padding:.7rem;overflow-x:auto;font-size:.85rem;white-space:pre-wrap}
+code{background:#f3f3f3;padding:0 .2rem}.ci a{display:inline-block;margin-right:1rem;padding:.4rem .8rem;border-radius:6px;color:#fff;text-decoration:none}
+.green{background:#1a7f37}.red{background:#cf222e}.alert{color:#cf222e;font-weight:600}.ok{color:#1a7f37;font-weight:600}
+.muted{color:#666}
+</style></head><body>
+<h1>ML Systems Lab 10: Deployment and MLOps</h1>
+<p class='muted'>Fashion-MNIST classifier (Labs 7–8) served with FastAPI, tested in GitHub Actions, load-tested with Locust, monitored for input drift.</p>
+<p class='note'>GitHub Pages serves static files only, so the FastAPI service does not run on this page. It runs locally: <code>pip install -r requirements.txt</code>, then <code>cd src &amp;&amp; uvicorn service:app --host 127.0.0.1 --port 8000</code>. This page shows the evidence: CI runs, load-test table, drift alert, technical debt.</p>
+<h2>Continuous integration</h2>
+<p>Workflow <a href='https://github.com/vistula-team-project-73196/MachineLearning-2026-73196/actions/workflows/lab10.yml'><code>.github/workflows/lab10.yml</code></a> at the repository root: on every push, Ubuntu + Python 3.11, in <code>lab10/</code>: <code>pip install -r requirements.txt</code>, <code>pytest -v</code>.</p>
+<p class='ci'><a id='ci-green' class='green' href='https://github.com/vistula-team-project-73196/MachineLearning-2026-73196/actions/workflows/lab10.yml'>Passing run</a><a id='ci-red' class='red' href='https://github.com/vistula-team-project-73196/MachineLearning-2026-73196/actions/workflows/lab10.yml'>Deliberately failing run</a></p>
+<p>Locally: <b>34 passed in 1.55s</b>. Regression test: accuracy on the fixed 1000 test images <b>0.9230</b> ≥ threshold 0.902 (Lab 8 accuracy 0.922 − 0.02).</p>
+<h2>Service</h2>
+<p>Model <code>model/model.onnx</code>: lab08/runs/baseline.onnx: ONNX export (opset 17) of the Lab 7 float baseline CNN, 1,000,690 parameters, Lab 8 test accuracy 0.922. Loaded once at startup.</p>
+<p><code>POST /predict</code> takes <code>{"image": 28×28 floats}</code>, grayscale, float32, normalised (pixel / 255 - 0.2860) / 0.3530 (values in [−0.810, 2.023]) and returns 10 class probabilities, the class and its confidence. Wrong shape, NaN, out-of-range values or a wrong body → <b>400</b> with a message. <code>GET /health</code> → model name, hash, load time, uptime.</p>
+<h2>Load test (Locust)</h2>
+<p>30 s per level, no wait between requests, one uvicorn worker, server and Locust on 127.0.0.1 of one machine (Intel(R) Xeon(R) W-2295 CPU @ 3.00GHz, 4 logical cores). Latency in ms.</p>
+<table><tr><th>Users</th><th>Requests</th><th>Failures</th><th>Requests/s</th><th>p50</th><th>p95</th><th>p99</th></tr>
+<tr><td>1</td><td>5,511</td><td>0</td><td>189.9</td><td>4</td><td>10</td><td>15</td></tr>
+<tr><td>10</td><td>12,016</td><td>0</td><td>412.9</td><td>22</td><td>33</td><td>48</td></tr>
+<tr><td>50</td><td>11,691</td><td>0</td><td>402.6</td><td>110</td><td>180</td><td>200</td></tr>
+<tr><td>100</td><td>12,722</td><td>0</td><td>429.6</td><td>220</td><td>280</td><td>330</td></tr>
+</table>
+<p>Offline, in one process (<code>src/bench_offline.py</code>, 1000 calls, one image): ONNX Runtime alone p50 0.368 ms, p95 0.861, p99 2.392; validation + model + softmax as in the handler p50 0.446 ms. Lab 9 measured its CNN (a smaller 20,490-parameter model, PyTorch, 2 threads) at p50 0.536 ms, p95 0.841, p99 1.501. </p>
+<p>With one user the median answer takes 4 ms against 0.45 ms for the same work offline; the difference is the HTTP round trip, parsing 784 JSON numbers into the request model, and Locust&#x27;s own client. From 10 users on the throughput stays at 403–430 requests/s: one worker answers one request at a time, so it is saturated and the extra users only wait in its queue. Latency then grows with the number of users as Little&#x27;s law predicts: 100 users / 430 requests/s = 233 ms, measured mean 227 ms. More throughput needs more uvicorn workers (4 cores here) or batching requests into one model call, not a faster model: offline the model alone needs 0.37 ms. Locust reports percentiles rounded to two significant digits.</p>
+<h2>Monitoring and drift</h2>
+<p>Every answered request is logged to <code>logs/requests.jsonl</code> (time, input hash, prediction, confidence, latency, mean intensity). <code>src/simulate_drift.py</code> sent 5 simulated days of 200 requests through the service: days with unchanged test images, then days with shifted images (+0.15 on every pixel (0..1 scale), clipped at 1; they still pass the input schema). After each day the drift check (<code>src/monitoring.py</code>) compared that day&#x27;s mean intensities with 10,000 training images; alert when KS p &lt; 0.01 or PSI &gt; 0.2. The retraining policy was evaluated after each day with the day&#x27;s accuracy (the simulation knows the labels).</p>
+<table><tr><th>Day</th><th>Inputs</th><th>KS p</th><th>PSI</th><th>Alert</th><th>Accuracy</th><th>Retrain</th></tr>
+<tr><td>1</td><td>clean</td><td>0.3</td><td>0.032</td><td><span class='ok'>no</span></td><td>0.925</td><td>no</td></tr>
+<tr><td>2</td><td>clean</td><td>0.87</td><td>0.042</td><td><span class='ok'>no</span></td><td>0.925</td><td>no</td></tr>
+<tr><td>3</td><td>shifted</td><td>5.3e-37</td><td>4.173</td><td><span class='alert'>ALERT</span></td><td>0.870</td><td>yes: accuracy 0.8700 is 5.2 points below 0.9220</td></tr>
+<tr><td>4</td><td>shifted</td><td>1.6e-36</td><td>4.064</td><td><span class='alert'>ALERT</span></td><td>0.880</td><td>no</td></tr>
+<tr><td>5</td><td>shifted</td><td>8.4e-36</td><td>3.163</td><td><span class='alert'>ALERT</span></td><td>0.895</td><td>yes: drift alert on 3 consecutive days</td></tr>
+</table>
+<p>Unchanged days: mean intensity 0.294 against 0.287 in training, no alert. Shifted days: 0.431, every check alerts, and accuracy falls from 0.925 to 0.882. On day 3 the accuracy rule fired before the 3-day rule, on one day of 200 labelled requests; with so few labels one day moves by about ±2 points, so in production the accuracy rule should use a larger labelled sample or a rolling week. The rule of 3 consecutive alert days fired on day 5.</p>
+<p>The first alert in <code>logs/alerts.jsonl</code> (the service's monitoring log):</p><pre>{
+ &quot;time&quot;: &quot;2026-12-16T16:56:45+00:00&quot;,
+ &quot;level&quot;: &quot;ALERT&quot;,
+ &quot;type&quot;: &quot;input_drift&quot;,
+ &quot;label&quot;: &quot;day 3: shifted inputs (+0.15 brightness)&quot;,
+ &quot;message&quot;: &quot;input distribution drifted: KS p=5.32e-37 &lt; 0.01; PSI=4.173 &gt; 0.2&quot;,
+ &quot;ks_pvalue&quot;: 5.316364959381904e-37,
+ &quot;psi&quot;: 4.172955603160009,
+ &quot;window&quot;: 200
+}</pre>
+<p><b>Retraining policy:</b> retrain when the drift alert fired on 3 consecutive days, or when accuracy on a labelled sample of recent traffic falls more than 5 percentage points below the deployment accuracy. The new model must pass the same regression test before it is deployed.</p>
+<h2>Hidden technical debt</h2><ol>
+<li><b>Training/serving skew through duplicated preprocessing.</b> The normalisation constants (mean 0.2860, std 0.3530) live twice: in the Lab 7 training code and in src/preprocess.py of the service, and every client must apply them too, because the API takes normalised floats. Nothing ties the copies together: if the model is retrained with other constants, the service keeps accepting inputs and answering, only worse. The regression test runs the service&#x27;s own copy against the model, so it catches a mismatch between those two (that is the deliberately failing CI run), but not a client that normalises with other constants: most such inputs still pass the range check and get an answer. Fix: ship the constants inside the model artifact (or export the normalisation into the ONNX graph and accept raw 0..255 pixels), and test the card against the training config.</li>
+<li><b>Model artifact without lineage, monitoring on a proxy.</b> model/model.onnx is a file copied by hand from lab08/runs; the training data version, code commit and hyperparameters that produced it are not recorded with it, so a retrain triggered by the policy cannot reproduce or compare against it (Sculley et al.: undeclared data dependencies, pipeline jungle). The drift monitor in turn watches one hand-picked feature, the mean intensity of the image: a shift that keeps the mean (a rotated or mirrored photo, a new kind of garment) passes unseen, and the accuracy trigger needs labels that production traffic does not have. Fix: a model registry entry (MLflow) per artifact, and drift on the model&#x27;s own confidence and embedding as well as on the input.</li>
+</ol>
+<p class='muted'>Code: <a href='https://github.com/vistula-team-project-73196/MachineLearning-2026-73196/tree/main/lab10'>github.com/vistula-team-project-73196/MachineLearning-2026-73196/tree/main/lab10</a>. Built by <code>src/make_report.py</code> from the files in <code>results/</code> and <code>logs/</code>.</p>
+</body></html>

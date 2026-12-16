@@ -1,0 +1,6 @@
+__pycache__/
+.venv/
+venv/
+.pytest_cache/
+# raw Locust output and the request log of the load test (large, rebuilt by load_test.py)
+results/locust/
